@@ -1,0 +1,3 @@
+<resources>
+    <style name="Theme.ContestPulse" parent="android:Theme.Material.NoActionBar" />
+</resources>

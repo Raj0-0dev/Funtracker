@@ -1,0 +1,58 @@
+name: Update Contest Feed & Deploy Pages
+
+on:
+  schedule:
+    # Runs every 12 hours automatically on GitHub's servers (00:00 & 12:00 UTC)
+    - cron: "0 */12 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy-feed:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Run feed parser unit tests
+        run: python -m unittest discover -s feed/tests -p "test_*.py"
+
+      - name: Setup Pages
+        id: pages
+        uses: actions/configure-pages@v5
+
+      - name: Generate contests.json (with fallback to live feed)
+        run: |
+          mkdir -p _site
+          cp docs/privacy-policy.html _site/privacy-policy.html
+          python feed/fetch_contests.py \
+            --output _site/contests.json \
+            --previous-feed "${{ steps.pages.outputs.base_url }}/contests.json"
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: "_site"
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
