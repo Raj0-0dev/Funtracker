@@ -3,10 +3,7 @@ package com.contestpulse.core.data
 import android.content.Context
 import com.contestpulse.core.data.local.ContestDatabase
 import com.contestpulse.core.data.preferences.UserPreferencesRepository
-import com.contestpulse.core.network.DirectPlatformFetcher
 import com.contestpulse.core.network.HybridContestRemoteSource
-import com.contestpulse.core.network.SecureHttpClientFactory
-import com.contestpulse.core.network.StaticFeedFetcher
 
 /**
  * Lightweight, reflection-free service locator shared by :app and :feature:widget.
@@ -40,11 +37,7 @@ object DataModuleContainer {
             val appContext = context.applicationContext
             val db = ContestDatabase.getInstance(appContext)
             val prefsRepo = UserPreferencesRepository(appContext)
-            val okHttp = SecureHttpClientFactory.create()
-            val remote = HybridContestRemoteSource(
-                staticFeedFetcher = StaticFeedFetcher(staticFeedUrl, okHttp),
-                directPlatformFetcher = DirectPlatformFetcher(okHttp),
-            )
+            val remote = HybridContestRemoteSource.createDefault(staticFeedUrl)
             preferencesRepository = prefsRepo
             repository = ContestRepository(
                 contestDao = db.contestDao(),

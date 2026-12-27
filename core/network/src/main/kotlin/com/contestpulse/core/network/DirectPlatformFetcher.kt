@@ -201,9 +201,9 @@ class DirectPlatformFetcher(
                     val timeText = tds[0].text().trim()
                     val startSec = runCatching {
                         ZonedDateTime.parse(timeText, ATCODER_TIME_FMT).toEpochSecond()
-                    }.getOrElse {
-                        runCatching { Instant.parse(timeText).epochSecond }.getOrElse { continue }
-                    }
+                    }.getOrNull()
+                        ?: runCatching { Instant.parse(timeText).epochSecond }.getOrNull()
+                        ?: continue
                     val durationParts = tds[2].text().trim().split(":")
                     val durationSec = if (durationParts.size == 2) {
                         val h = durationParts[0].toLongOrNull() ?: 1L

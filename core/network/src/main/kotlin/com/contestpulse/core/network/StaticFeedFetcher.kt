@@ -57,6 +57,7 @@ class StaticFeedFetcher(
 
     companion object {
         private const val MAX_PARSED_CONTESTS = 200
+        private const val MAX_FEED_AGE_SECONDS = 36L * 3600L
 
         fun parseStaticFeedJson(
             raw: String,
@@ -64,6 +65,9 @@ class StaticFeedFetcher(
             json: Json = Json { ignoreUnknownKeys = true },
         ): List<Contest> {
             val parsed = json.decodeFromString<StaticFeedResponseDto>(raw)
+            if (parsed.generatedAtEpochSec > 0L && nowEpochSec - parsed.generatedAtEpochSec > MAX_FEED_AGE_SECONDS) {
+                throw IOException("Static feed is older than 36 hours; falling back to direct fetch")
+            }
             return parsed.contests.asSequence().mapNotNull { dto ->
                 val platform = Platform.fromWireName(dto.platform) ?: return@mapNotNull null
                 if (!SafeUrlValidator.isAllowedContestUrl(dto.url, platform)) return@mapNotNull null

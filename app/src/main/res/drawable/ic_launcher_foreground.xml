@@ -3,10 +3,49 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
+
+    <!-- Trophy handles -->
     <path
-        android:fillColor="#EF4444"
-        android:pathData="M54,24a30,30 0 1,0 0,60a30,30 0 1,0 0,-60z" />
+        android:fillColor="#00000000"
+        android:pathData="M40,38 L33,38 C31,38 30,40 30,43 C30,48 34,51 40,51"
+        android:strokeWidth="2.8"
+        android:strokeColor="#64748B"
+        android:strokeLineCap="round" />
     <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M46,38l-10,16l10,16h6l-10,-16l10,-16zM62,38l10,16l-10,16h-6l10,-16l-10,-16z" />
+        android:fillColor="#00000000"
+        android:pathData="M68,38 L75,38 C77,38 78,40 78,43 C78,48 74,51 68,51"
+        android:strokeWidth="2.8"
+        android:strokeColor="#64748B"
+        android:strokeLineCap="round" />
+
+    <!-- Trophy cup -->
+    <path
+        android:fillColor="#161B26"
+        android:pathData="M40,34 L68,34 L66,52 C65,59 60,63 54,63 C48,63 43,59 42,52 Z"
+        android:strokeWidth="3.2"
+        android:strokeColor="#F8FAFC"
+        android:strokeLineJoin="round" />
+
+    <!-- Crimson ECG heartbeat wave inside the cup -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M44,47 L49,47 L52,40 L56,53 L59,47 L64,47"
+        android:strokeWidth="2.8"
+        android:strokeColor="#FF3B5C"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+
+    <!-- Trophy stem & base -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M54,63 L54,74"
+        android:strokeWidth="3.4"
+        android:strokeColor="#F8FAFC"
+        android:strokeLineCap="round" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M43,75 L65,75"
+        android:strokeWidth="3.4"
+        android:strokeColor="#F8FAFC"
+        android:strokeLineCap="round" />
 </vector>

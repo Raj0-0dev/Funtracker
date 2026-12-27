@@ -6,6 +6,8 @@ data class UserPreferences(
     val lastSyncedEpochSec: Long = 0L,
     val notificationsEnabled: Boolean = false,
     val reminderLeadMinutes: Int = DEFAULT_REMINDER_MINUTES,
+    val widgetSelectedPlatform: Platform? = null,
+    val widgetPageOffsets: Map<Platform, Int> = emptyMap(),
 ) {
     val clampedMaxContests: Int
         get() = maxUpcomingContests.coerceIn(MIN_CONTESTS, MAX_CONTESTS_LIMIT)

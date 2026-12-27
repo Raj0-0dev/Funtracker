@@ -30,6 +30,8 @@ class UserPreferencesRepository(private val context: Context) {
         val REMINDERS_ENABLED = booleanPreferencesKey("reminders_enabled")
         val REMINDER_LEAD_MINUTES = intPreferencesKey("reminder_lead_minutes")
         val NOTIFIED_CONTEST_IDS = stringSetPreferencesKey("notified_contest_ids")
+        val WIDGET_SELECTED_PLATFORM = stringPreferencesKey("widget_selected_platform")
+        val WIDGET_PAGE_OFFSETS = stringPreferencesKey("widget_page_offsets")
     }
 
     val preferencesFlow: Flow<UserPreferences> = context.userPreferencesDataStore.data.map { prefs ->
@@ -45,12 +47,16 @@ class UserPreferencesRepository(private val context: Context) {
         val remindersEnabled = prefs[Keys.REMINDERS_ENABLED] ?: false
         val leadMinutes = (prefs[Keys.REMINDER_LEAD_MINUTES] ?: UserPreferences.DEFAULT_REMINDER_MINUTES)
             .coerceIn(UserPreferences.MIN_REMINDER_MINUTES, UserPreferences.MAX_REMINDER_MINUTES)
+        val widgetSelected = prefs[Keys.WIDGET_SELECTED_PLATFORM]?.let { Platform.fromWireName(it) }
+        val widgetPages = decodePageOffsets(prefs[Keys.WIDGET_PAGE_OFFSETS])
         UserPreferences(
             enabledPlatforms = platforms,
             maxUpcomingContests = maxCount,
             lastSyncedEpochSec = lastSynced,
             notificationsEnabled = remindersEnabled,
             reminderLeadMinutes = leadMinutes,
+            widgetSelectedPlatform = widgetSelected,
+            widgetPageOffsets = widgetPages,
         )
     }
 
@@ -117,4 +123,39 @@ class UserPreferencesRepository(private val context: Context) {
             prefs[Keys.NOTIFIED_CONTEST_IDS] = updated.takeLast(60).toSet()
         }
     }
+
+    suspend fun setWidgetSelectedPlatform(platform: Platform?) {
+        context.userPreferencesDataStore.edit { prefs ->
+            if (platform == null) {
+                prefs.remove(Keys.WIDGET_SELECTED_PLATFORM)
+            } else {
+                prefs[Keys.WIDGET_SELECTED_PLATFORM] = platform.name
+            }
+        }
+    }
+
+    suspend fun shiftWidgetPlatformPage(platform: Platform, delta: Int, totalPages: Int) {
+        val safeTotal = totalPages.coerceAtLeast(1)
+        context.userPreferencesDataStore.edit { prefs ->
+            val map = decodePageOffsets(prefs[Keys.WIDGET_PAGE_OFFSETS]).toMutableMap()
+            val current = (map[platform] ?: 0).coerceIn(0, safeTotal - 1)
+            val next = ((current + delta) % safeTotal + safeTotal) % safeTotal
+            map[platform] = next
+            prefs[Keys.WIDGET_PAGE_OFFSETS] = encodePageOffsets(map)
+        }
+    }
+
+    private fun decodePageOffsets(raw: String?): Map<Platform, Int> {
+        if (raw.isNullOrBlank()) return emptyMap()
+        return raw.split(",").mapNotNull { entry ->
+            val parts = entry.split(":")
+            if (parts.size != 2) return@mapNotNull null
+            val platform = Platform.fromWireName(parts[0]) ?: return@mapNotNull null
+            val page = parts[1].toIntOrNull()?.coerceAtLeast(0) ?: return@mapNotNull null
+            platform to page
+        }.toMap()
+    }
+
+    private fun encodePageOffsets(map: Map<Platform, Int>): String =
+        map.entries.joinToString(",") { "${it.key.name}:${it.value}" }
 }

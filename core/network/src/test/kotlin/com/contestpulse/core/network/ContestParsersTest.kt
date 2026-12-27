@@ -80,6 +80,28 @@ class ContestParsersTest {
         assertEquals("Safe Contest Name", items.first().title)
     }
 
+    @Test(expected = java.io.IOException::class)
+    fun `static feed rejects stale feed older than 36 hours`() {
+        val staleTimestamp = now - (40L * 3600L)
+        val raw = """
+            {
+              "version": 1,
+              "generatedAtEpochSec": $staleTimestamp,
+              "contests": [
+                {
+                  "id": "cf:future",
+                  "platform": "CODEFORCES",
+                  "title": "Future Round",
+                  "url": "https://codeforces.com/contest/2060",
+                  "startTimeEpochSec": ${now + 86400},
+                  "durationSeconds": 7200
+                }
+              ]
+            }
+        """.trimIndent()
+        StaticFeedFetcher.parseStaticFeedJson(raw, now)
+    }
+
     @Test
     fun `parses direct codeforces and atcoder payloads`() {
         val cfRaw = """

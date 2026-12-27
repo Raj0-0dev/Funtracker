@@ -18,6 +18,7 @@ import kotlinx.coroutines.launch
 
 data class ContestUiState(
     val contests: List<Contest> = emptyList(),
+    val contestsByPlatform: Map<Platform, List<Contest>> = emptyMap(),
     val enabledPlatforms: Set<Platform> = Platform.entries.toSet(),
     val maxUpcomingContests: Int = UserPreferences.DEFAULT_MAX_CONTESTS,
     val lastSyncedEpochSec: Long = 0L,
@@ -43,6 +44,7 @@ class ContestListViewModel(application: Application) : AndroidViewModel(applicat
     ) { snapshot, isRefreshing, error ->
         ContestUiState(
             contests = snapshot.contests,
+            contestsByPlatform = snapshot.contestsByPlatform,
             enabledPlatforms = snapshot.preferences.enabledPlatforms,
             maxUpcomingContests = snapshot.preferences.clampedMaxContests,
             lastSyncedEpochSec = snapshot.preferences.lastSyncedEpochSec,

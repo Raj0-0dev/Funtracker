@@ -12,7 +12,7 @@ class HybridContestRemoteSource(
             if (!contests.isNullOrEmpty()) {
                 return FetchResult(
                     contests = contests,
-                    sourceLabel = "GitHub Static Feed",
+                    sourceLabel = "SF",
                     usedDirectFallback = false,
                 )
             }
@@ -21,8 +21,18 @@ class HybridContestRemoteSource(
         val directContests = directPlatformFetcher.fetchAll(nowEpochSec)
         return FetchResult(
             contests = directContests,
-            sourceLabel = "Direct Official Endpoints",
+            sourceLabel = "DF",
             usedDirectFallback = true,
         )
+    }
+
+    companion object {
+        fun createDefault(staticFeedUrl: String): ContestNetworkSource {
+            val okHttp = SecureHttpClientFactory.create()
+            return HybridContestRemoteSource(
+                staticFeedFetcher = StaticFeedFetcher(staticFeedUrl, okHttp),
+                directPlatformFetcher = DirectPlatformFetcher(okHttp),
+            )
+        }
     }
 }

@@ -7,6 +7,7 @@
     android:orientation="vertical"
     android:padding="12dp">
 
+    <!-- Header -->
     <LinearLayout
         android:id="@+id/widget_header"
         android:layout_width="match_parent"
@@ -26,7 +27,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="ContestPulse"
-                android:textColor="#F8FAFC"
+                android:textColor="#FFFFFF"
                 android:textSize="14sp"
                 android:textStyle="bold" />
 
@@ -35,50 +36,148 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Tap refresh to sync"
-                android:textColor="#94A3B8"
-                android:textSize="11sp" />
+                android:textColor="#7D8596"
+                android:textSize="10sp" />
         </LinearLayout>
 
-        <TextView
-            android:id="@+id/widget_today_count"
+        <ViewFlipper
+            android:id="@+id/widget_header_today_flipper"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginEnd="6dp"
-            android:background="@drawable/bg_today_flash_on"
-            android:paddingHorizontal="8dp"
-            android:paddingVertical="3dp"
-            android:text="TODAY"
-            android:textColor="#FFFFFF"
-            android:textSize="10sp"
-            android:textStyle="bold"
-            android:visibility="gone" />
+            android:autoStart="true"
+            android:flipInterval="750"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/widget_today_count_on"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_today_flash_on"
+                android:paddingHorizontal="8dp"
+                android:paddingVertical="3dp"
+                android:text="TODAY"
+                android:textColor="#FFFFFF"
+                android:textSize="10sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/widget_today_count_off"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_today_flash_off"
+                android:paddingHorizontal="8dp"
+                android:paddingVertical="3dp"
+                android:text="TODAY"
+                android:textColor="#FFB3C1"
+                android:textSize="10sp"
+                android:textStyle="bold" />
+        </ViewFlipper>
 
         <ImageButton
             android:id="@+id/btn_widget_refresh"
-            android:layout_width="32dp"
-            android:layout_height="32dp"
-            android:background="@drawable/bg_platform_pill"
+            android:layout_width="30dp"
+            android:layout_height="30dp"
+            android:background="@drawable/bg_arrow_btn"
             android:contentDescription="Refresh contests"
             android:padding="6dp"
             android:scaleType="centerInside"
             android:src="@drawable/ic_widget_refresh" />
     </LinearLayout>
 
+    <!-- Platform Selector Bar -->
     <LinearLayout
-        android:id="@+id/widget_rows_container"
+        android:id="@+id/widget_tabs_bar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical" />
+        android:orientation="horizontal"
+        android:paddingBottom="8dp">
+
+        <TextView
+            android:id="@+id/tab_all"
+            android:layout_width="0dp"
+            android:layout_height="26dp"
+            android:layout_marginEnd="4dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_tab_selected"
+            android:gravity="center"
+            android:text="ALL"
+            android:textColor="#000000"
+            android:textSize="10sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tab_cf"
+            android:layout_width="0dp"
+            android:layout_height="26dp"
+            android:layout_marginEnd="4dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_tab_unselected"
+            android:gravity="center"
+            android:text="CF"
+            android:textColor="#94A3B8"
+            android:textSize="10sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tab_lc"
+            android:layout_width="0dp"
+            android:layout_height="26dp"
+            android:layout_marginEnd="4dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_tab_unselected"
+            android:gravity="center"
+            android:text="LC"
+            android:textColor="#94A3B8"
+            android:textSize="10sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tab_cc"
+            android:layout_width="0dp"
+            android:layout_height="26dp"
+            android:layout_marginEnd="4dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_tab_unselected"
+            android:gravity="center"
+            android:text="CC"
+            android:textColor="#94A3B8"
+            android:textSize="10sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tab_ac"
+            android:layout_width="0dp"
+            android:layout_height="26dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_tab_unselected"
+            android:gravity="center"
+            android:text="AC"
+            android:textColor="#94A3B8"
+            android:textSize="10sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <!-- Vertically Scrollable Grouped Contest List -->
+    <ListView
+        android:id="@+id/widget_list_view"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:divider="@null"
+        android:dividerHeight="0dp"
+        android:scrollbars="none" />
 
     <TextView
         android:id="@+id/widget_empty_text"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="0dp"
+        android:layout_weight="1"
         android:gravity="center"
         android:paddingVertical="20dp"
         android:text="No upcoming contests for selected platforms.\nTap refresh or open app."
-        android:textColor="#94A3B8"
-        android:textSize="12sp"
+        android:textColor="#7D8596"
+        android:textSize="11sp"
         android:visibility="gone" />
 
 </LinearLayout>

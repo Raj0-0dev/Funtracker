@@ -12,9 +12,15 @@
                 android:resource="@xml/contest_widget_info" />
         </receiver>
 
-        <!-- Strictly internal: external apps cannot trigger refresh broadcasts -->
+        <!-- Strictly internal: external apps cannot trigger refresh or tab broadcasts -->
         <receiver
             android:name=".WidgetRefreshReceiver"
             android:exported="false" />
+
+        <!-- Bound strictly by Android AppWidget framework -->
+        <service
+            android:name=".ContestWidgetService"
+            android:exported="false"
+            android:permission="android.permission.BIND_REMOTEVIEWS" />
     </application>
 </manifest>

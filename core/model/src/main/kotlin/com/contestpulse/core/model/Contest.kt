@@ -4,6 +4,7 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import java.time.temporal.ChronoUnit
 import java.util.Locale
 
 data class Contest(
@@ -48,6 +49,47 @@ data class Contest(
                 val dateFmt = DateTimeFormatter.ofPattern("EEE, d MMM • HH:mm", Locale.getDefault())
                 zdt.format(dateFmt)
             }
+        }
+    }
+
+    fun daysUntilStart(
+        zoneId: ZoneId = ZoneId.systemDefault(),
+        nowEpochSec: Long = Instant.now().epochSecond,
+    ): Long {
+        val today = Instant.ofEpochSecond(nowEpochSec).atZone(zoneId).toLocalDate()
+        val contestDate = Instant.ofEpochSecond(startTimeEpochSec).atZone(zoneId).toLocalDate()
+        return ChronoUnit.DAYS.between(today, contestDate)
+    }
+
+    fun formattedShortDate(zoneId: ZoneId = ZoneId.systemDefault()): String {
+        val zdt = Instant.ofEpochSecond(startTimeEpochSec).atZone(zoneId)
+        val dateFmt = DateTimeFormatter.ofPattern("d MMM", Locale.getDefault())
+        return zdt.format(dateFmt)
+    }
+
+    fun formattedCornerBadge(
+        zoneId: ZoneId = ZoneId.systemDefault(),
+        nowEpochSec: Long = Instant.now().epochSecond,
+    ): String = when {
+        isLive(nowEpochSec) -> "Live"
+        isHappeningToday(zoneId, nowEpochSec) -> "Today"
+        daysUntilStart(zoneId, nowEpochSec) == 1L -> "Tomorrow"
+        daysUntilStart(zoneId, nowEpochSec) == 2L -> "2 days"
+        else -> formattedShortDate(zoneId)
+    }
+
+    fun formattedShortDayAndTime(
+        zoneId: ZoneId = ZoneId.systemDefault(),
+        nowEpochSec: Long = Instant.now().epochSecond,
+    ): String {
+        val zdt = Instant.ofEpochSecond(startTimeEpochSec).atZone(zoneId)
+        val days = daysUntilStart(zoneId, nowEpochSec)
+        val timeFmt = DateTimeFormatter.ofPattern("HH:mm", Locale.getDefault())
+        return when {
+            isLive(nowEpochSec) -> "LIVE • ends ${Instant.ofEpochSecond(endTimeEpochSec).atZone(zoneId).format(timeFmt)}"
+            days == 0L -> "Today • ${zdt.format(timeFmt)}"
+            days == 1L || days == 2L -> "${formattedShortDate(zoneId)} • ${zdt.format(timeFmt)}"
+            else -> "${zdt.format(DateTimeFormatter.ofPattern("EEE", Locale.getDefault()))} • ${zdt.format(timeFmt)}"
         }
     }
 

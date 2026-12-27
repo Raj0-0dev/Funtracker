@@ -60,4 +60,23 @@ class ContestTest {
         )
         assertEquals("1h 40m", contest.formattedDuration())
     }
+
+    @Test
+    fun `formattedCornerBadge shows TODAY, TOMORROW, IN 2 DAYS, and date`() {
+        val now = ZonedDateTime.of(2026, 12, 27, 12, 0, 0, 0, istZone).toEpochSecond()
+        val in1Day = ZonedDateTime.of(2026, 12, 28, 20, 5, 0, 0, istZone).toEpochSecond()
+        val in2Days = ZonedDateTime.of(2026, 12, 29, 20, 5, 0, 0, istZone).toEpochSecond()
+        val in5Days = ZonedDateTime.of(2027, 1, 1, 20, 5, 0, 0, istZone).toEpochSecond()
+
+        val tomorrowContest = Contest("cf:1", Platform.CODEFORCES, "Tmrw", "https://codeforces.com/contest/1", in1Day, 7200)
+        val twoDaysContest = Contest("cf:2", Platform.CODEFORCES, "Good Bye 2026", "https://codeforces.com/contest/2", in2Days, 10800)
+        val laterContest = Contest("cf:3", Platform.CODEFORCES, "Jan", "https://codeforces.com/contest/3", in5Days, 7200)
+
+        assertEquals("Tomorrow", tomorrowContest.formattedCornerBadge(istZone, now))
+        assertEquals("28 Dec • 20:05", tomorrowContest.formattedShortDayAndTime(istZone, now))
+        assertEquals("2 days", twoDaysContest.formattedCornerBadge(istZone, now))
+        assertEquals("29 Dec • 20:05", twoDaysContest.formattedShortDayAndTime(istZone, now))
+        assertEquals("1 Jan", laterContest.formattedCornerBadge(istZone, now))
+        assertEquals("Fri • 20:05", laterContest.formattedShortDayAndTime(istZone, now))
+    }
 }

@@ -4,6 +4,7 @@ import com.contestpulse.core.data.local.ContestDao
 import com.contestpulse.core.data.local.ContestEntity
 import com.contestpulse.core.data.preferences.UserPreferencesRepository
 import com.contestpulse.core.model.Contest
+import com.contestpulse.core.model.Platform
 import com.contestpulse.core.model.UserPreferences
 import com.contestpulse.core.network.ContestNetworkSource
 import kotlinx.coroutines.flow.Flow
@@ -13,6 +14,7 @@ import kotlinx.coroutines.sync.withLock
 
 data class ContestSnapshot(
     val contests: List<Contest>,
+    val contestsByPlatform: Map<Platform, List<Contest>> = emptyMap(),
     val preferences: UserPreferences,
     val sourceLabel: String,
 )
@@ -31,9 +33,19 @@ class ContestRepository(
         preferencesRepository.lastSourceLabelFlow,
     ) { entities, prefs, sourceLabel ->
         val nowSec = System.currentTimeMillis() / 1000L
-        val filtered = filterAndLimit(entities, prefs, nowSec, prefs.clampedMaxContests)
+        val allValid = entities.asSequence()
+            .mapNotNull { it.toDomain() }
+            .filter { it.platform in prefs.enabledPlatforms }
+            .filter { !it.hasEnded(nowSec) }
+            .sortedBy { it.startTimeEpochSec }
+            .toList()
+        val filtered = allValid.take(prefs.clampedMaxContests)
+        val grouped = allValid
+            .groupBy { it.platform }
+            .mapValues { (_, list) -> list.take(prefs.clampedMaxContests) }
         ContestSnapshot(
             contests = filtered,
+            contestsByPlatform = grouped,
             preferences = prefs,
             sourceLabel = sourceLabel,
         )
@@ -59,6 +71,26 @@ class ContestRepository(
         val nowSec = System.currentTimeMillis() / 1000L
         return ContestSnapshot(
             contests = filterAndLimit(entities, prefs, nowSec, prefs.clampedMaxContests),
+            preferences = prefs,
+            sourceLabel = "",
+        )
+    }
+
+    suspend fun getAllEnabledContestsForWidget(): ContestSnapshot {
+        val prefs = preferencesRepository.getPreferencesOnce()
+        val entities = contestDao.getAllOnce()
+        val nowSec = System.currentTimeMillis() / 1000L
+        val byPlatform = entities.asSequence()
+            .mapNotNull { it.toDomain() }
+            .filter { it.platform in prefs.enabledPlatforms }
+            .filter { !it.hasEnded(nowSec) }
+            .sortedBy { it.startTimeEpochSec }
+            .groupBy { it.platform }
+            .values
+            .flatMap { it.take(prefs.clampedMaxContests) }
+            .sortedBy { it.startTimeEpochSec }
+        return ContestSnapshot(
+            contests = byPlatform,
             preferences = prefs,
             sourceLabel = "",
         )
