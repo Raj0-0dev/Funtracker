@@ -25,6 +25,9 @@ data class ContestUiState(
     val sourceLabel: String = "",
     val notificationsEnabled: Boolean = false,
     val reminderLeadMinutes: Int = UserPreferences.DEFAULT_REMINDER_MINUTES,
+    val subscribedPlatforms: Set<Platform> = emptySet(),
+    val subscribedContestIds: Set<String> = emptySet(),
+    val mutedContestIds: Set<String> = emptySet(),
     val isRefreshing: Boolean = false,
     val errorMessage: String? = null,
 )
@@ -51,6 +54,9 @@ class ContestListViewModel(application: Application) : AndroidViewModel(applicat
             sourceLabel = snapshot.sourceLabel,
             notificationsEnabled = snapshot.preferences.notificationsEnabled,
             reminderLeadMinutes = snapshot.preferences.clampedReminderMinutes,
+            subscribedPlatforms = snapshot.preferences.subscribedPlatforms,
+            subscribedContestIds = snapshot.preferences.subscribedContestIds,
+            mutedContestIds = snapshot.preferences.mutedContestIds,
             isRefreshing = isRefreshing,
             errorMessage = error,
         )
@@ -105,6 +111,26 @@ class ContestListViewModel(application: Application) : AndroidViewModel(applicat
     fun setReminderLeadMinutes(minutes: Int) {
         viewModelScope.launch {
             preferencesRepository.setReminderLeadMinutes(minutes)
+            ContestReminderScheduler.reschedule(getApplication())
+        }
+    }
+
+    fun toggleContestNotification(contest: Contest) {
+        viewModelScope.launch {
+            preferencesRepository.toggleContestNotification(contest)
+            ContestReminderScheduler.reschedule(getApplication())
+        }
+    }
+
+    fun togglePlatformNotification(platform: Platform) {
+        viewModelScope.launch {
+            val platformContestIds = repository.getAllEnabledUpcomingContestsOnce()
+                .contests
+                .asSequence()
+                .filter { it.platform == platform }
+                .map { it.id }
+                .toSet()
+            preferencesRepository.togglePlatformNotification(platform, platformContestIds)
             ContestReminderScheduler.reschedule(getApplication())
         }
     }

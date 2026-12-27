@@ -76,6 +76,23 @@ class ContestRepository(
         )
     }
 
+    suspend fun getAllEnabledUpcomingContestsOnce(): ContestSnapshot {
+        val prefs = preferencesRepository.getPreferencesOnce()
+        val entities = contestDao.getAllOnce()
+        val nowSec = System.currentTimeMillis() / 1000L
+        val upcoming = entities.asSequence()
+            .mapNotNull { it.toDomain() }
+            .filter { it.platform in prefs.enabledPlatforms }
+            .filter { !it.hasEnded(nowSec) }
+            .sortedBy { it.startTimeEpochSec }
+            .toList()
+        return ContestSnapshot(
+            contests = upcoming,
+            preferences = prefs,
+            sourceLabel = "",
+        )
+    }
+
     suspend fun getAllEnabledContestsForWidget(): ContestSnapshot {
         val prefs = preferencesRepository.getPreferencesOnce()
         val entities = contestDao.getAllOnce()

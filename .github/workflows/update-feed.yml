@@ -2,8 +2,8 @@ name: Update Contest Feed & Deploy Pages
 
 on:
   schedule:
-    # Runs every 12 hours automatically on GitHub's servers (00:00 & 12:00 UTC)
-    - cron: "0 */12 * * *"
+    # Runs every 6 hours automatically on GitHub's servers (00:00, 06:00, 12:00 & 18:00 UTC)
+    - cron: "0 */6 * * *"
   workflow_dispatch:
 
 permissions:

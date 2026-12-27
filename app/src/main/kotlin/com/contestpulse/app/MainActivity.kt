@@ -52,6 +52,8 @@ class MainActivity : ComponentActivity() {
                     onChangeMaxContests = { limit -> viewModel.updateMaxContests(limit) },
                     onSetNotificationsEnabled = { enabled -> viewModel.setNotificationsEnabled(enabled) },
                     onSetReminderLeadMinutes = { mins -> viewModel.setReminderLeadMinutes(mins) },
+                    onTogglePlatformNotification = { platform -> viewModel.togglePlatformNotification(platform) },
+                    onToggleContestNotification = { contest -> viewModel.toggleContestNotification(contest) },
                 )
             }
         }

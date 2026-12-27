@@ -10,6 +10,7 @@ import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.contestpulse.core.model.Contest
 import com.contestpulse.core.model.Platform
 import com.contestpulse.core.model.UserPreferences
 import kotlinx.coroutines.flow.Flow
@@ -29,6 +30,9 @@ class UserPreferencesRepository(private val context: Context) {
         val LAST_SOURCE_LABEL = stringPreferencesKey("last_source_label")
         val REMINDERS_ENABLED = booleanPreferencesKey("reminders_enabled")
         val REMINDER_LEAD_MINUTES = intPreferencesKey("reminder_lead_minutes")
+        val SUBSCRIBED_PLATFORMS = stringSetPreferencesKey("subscribed_platforms")
+        val SUBSCRIBED_CONTEST_IDS = stringSetPreferencesKey("subscribed_contest_ids")
+        val MUTED_CONTEST_IDS = stringSetPreferencesKey("muted_contest_ids")
         val NOTIFIED_CONTEST_IDS = stringSetPreferencesKey("notified_contest_ids")
         val WIDGET_SELECTED_PLATFORM = stringPreferencesKey("widget_selected_platform")
         val WIDGET_PAGE_OFFSETS = stringPreferencesKey("widget_page_offsets")
@@ -47,6 +51,12 @@ class UserPreferencesRepository(private val context: Context) {
         val remindersEnabled = prefs[Keys.REMINDERS_ENABLED] ?: false
         val leadMinutes = (prefs[Keys.REMINDER_LEAD_MINUTES] ?: UserPreferences.DEFAULT_REMINDER_MINUTES)
             .coerceIn(UserPreferences.MIN_REMINDER_MINUTES, UserPreferences.MAX_REMINDER_MINUTES)
+        val subscribedPlatforms = prefs[Keys.SUBSCRIBED_PLATFORMS]
+            ?.mapNotNull { Platform.fromWireName(it) }
+            ?.toSet()
+            ?: emptySet()
+        val subscribedIds = prefs[Keys.SUBSCRIBED_CONTEST_IDS] ?: emptySet()
+        val mutedIds = prefs[Keys.MUTED_CONTEST_IDS] ?: emptySet()
         val widgetSelected = prefs[Keys.WIDGET_SELECTED_PLATFORM]?.let { Platform.fromWireName(it) }
         val widgetPages = decodePageOffsets(prefs[Keys.WIDGET_PAGE_OFFSETS])
         UserPreferences(
@@ -55,6 +65,9 @@ class UserPreferencesRepository(private val context: Context) {
             lastSyncedEpochSec = lastSynced,
             notificationsEnabled = remindersEnabled,
             reminderLeadMinutes = leadMinutes,
+            subscribedPlatforms = subscribedPlatforms,
+            subscribedContestIds = subscribedIds,
+            mutedContestIds = mutedIds,
             widgetSelectedPlatform = widgetSelected,
             widgetPageOffsets = widgetPages,
         )
@@ -109,6 +122,52 @@ class UserPreferencesRepository(private val context: Context) {
         val clamped = minutes.coerceIn(UserPreferences.MIN_REMINDER_MINUTES, UserPreferences.MAX_REMINDER_MINUTES)
         context.userPreferencesDataStore.edit { prefs ->
             prefs[Keys.REMINDER_LEAD_MINUTES] = clamped
+        }
+    }
+
+    suspend fun togglePlatformNotification(platform: Platform, platformContestIds: Set<String>) {
+        context.userPreferencesDataStore.edit { prefs ->
+            val currentPlatforms = prefs[Keys.SUBSCRIBED_PLATFORMS]
+                ?.mapNotNull { Platform.fromWireName(it) }
+                ?.toMutableSet()
+                ?: mutableSetOf()
+            val subscribed = prefs[Keys.SUBSCRIBED_CONTEST_IDS].orEmpty().toMutableSet()
+            val muted = prefs[Keys.MUTED_CONTEST_IDS].orEmpty().toMutableSet()
+
+            if (platform in currentPlatforms) {
+                currentPlatforms.remove(platform)
+            } else {
+                currentPlatforms.add(platform)
+            }
+            // Reset per-contest overrides on that platform so all its contests follow the new toggle state
+            subscribed.removeAll(platformContestIds)
+            muted.removeAll(platformContestIds)
+
+            prefs[Keys.SUBSCRIBED_PLATFORMS] = currentPlatforms.map { it.name }.toSet()
+            prefs[Keys.SUBSCRIBED_CONTEST_IDS] = subscribed.toList().takeLast(120).toSet()
+            prefs[Keys.MUTED_CONTEST_IDS] = muted.toList().takeLast(120).toSet()
+        }
+    }
+
+    suspend fun toggleContestNotification(contest: Contest) {
+        context.userPreferencesDataStore.edit { prefs ->
+            val currentPlatforms = prefs[Keys.SUBSCRIBED_PLATFORMS]
+                ?.mapNotNull { Platform.fromWireName(it) }
+                ?.toSet()
+                ?: emptySet()
+            if (contest.platform in currentPlatforms) {
+                val muted = prefs[Keys.MUTED_CONTEST_IDS].orEmpty().toMutableSet()
+                if (!muted.remove(contest.id)) {
+                    muted.add(contest.id)
+                }
+                prefs[Keys.MUTED_CONTEST_IDS] = muted.toList().takeLast(120).toSet()
+            } else {
+                val current = prefs[Keys.SUBSCRIBED_CONTEST_IDS].orEmpty().toMutableSet()
+                if (!current.remove(contest.id)) {
+                    current.add(contest.id)
+                }
+                prefs[Keys.SUBSCRIBED_CONTEST_IDS] = current.toList().takeLast(120).toSet()
+            }
         }
     }
 

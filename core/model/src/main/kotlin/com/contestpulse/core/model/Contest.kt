@@ -34,6 +34,16 @@ data class Contest(
         return contestDate == today
     }
 
+    fun formattedStartTime(zoneId: ZoneId = ZoneId.systemDefault()): String {
+        val zdt = Instant.ofEpochSecond(startTimeEpochSec).atZone(zoneId)
+        return zdt.format(DateTimeFormatter.ofPattern("HH:mm", Locale.getDefault()))
+    }
+
+    fun formattedEndTime(zoneId: ZoneId = ZoneId.systemDefault()): String {
+        val zdt = Instant.ofEpochSecond(endTimeEpochSec).atZone(zoneId)
+        return zdt.format(DateTimeFormatter.ofPattern("HH:mm", Locale.getDefault()))
+    }
+
     fun formattedLocalStart(
         zoneId: ZoneId = ZoneId.systemDefault(),
         nowEpochSec: Long = Instant.now().epochSecond,

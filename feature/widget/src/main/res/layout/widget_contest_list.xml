@@ -26,6 +26,8 @@
                 android:id="@+id/widget_title"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="1"
                 android:text="ContestPulse"
                 android:textColor="#FFFFFF"
                 android:textSize="14sp"
@@ -35,6 +37,8 @@
                 android:id="@+id/widget_subtitle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="1"
                 android:text="Tap refresh to sync"
                 android:textColor="#7D8596"
                 android:textSize="10sp" />
@@ -73,6 +77,21 @@
                 android:textSize="10sp"
                 android:textStyle="bold" />
         </ViewFlipper>
+
+        <TextView
+            android:id="@+id/widget_today_empty_pill"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="6dp"
+            android:background="@drawable/bg_date_pill"
+            android:maxLines="1"
+            android:paddingHorizontal="7dp"
+            android:paddingVertical="3dp"
+            android:text="NONE LINED UP"
+            android:textColor="#94A3B8"
+            android:textSize="9.5sp"
+            android:textStyle="bold"
+            android:visibility="gone" />
 
         <ImageButton
             android:id="@+id/btn_widget_refresh"

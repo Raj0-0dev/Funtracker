@@ -1,6 +1,7 @@
 package com.contestpulse.feature.notifications
 
 import com.contestpulse.core.model.Contest
+import com.contestpulse.core.model.Platform
 
 data class ReminderPlan(
     val contestsToNotifyNow: List<Contest>,
@@ -14,6 +15,9 @@ object ReminderEvaluator {
 
     fun evaluate(
         contests: List<Contest>,
+        subscribedPlatforms: Set<Platform> = emptySet(),
+        subscribedIds: Set<String> = emptySet(),
+        mutedIds: Set<String> = emptySet(),
         notifiedIds: Set<String>,
         leadMinutes: Int,
         nowEpochSec: Long,
@@ -23,7 +27,12 @@ object ReminderEvaluator {
         var nextReminderEpochSec: Long? = null
 
         for (contest in contests) {
-            if (contest.hasEnded(nowEpochSec) || contest.id in notifiedIds) continue
+            val isSubscribed = if (contest.platform in subscribedPlatforms) {
+                contest.id !in mutedIds
+            } else {
+                contest.id in subscribedIds
+            }
+            if (!isSubscribed || contest.hasEnded(nowEpochSec) || contest.id in notifiedIds) continue
 
             val secondsUntilStart = contest.startTimeEpochSec - nowEpochSec
             val inReminderWindow = secondsUntilStart in -STARTED_GRACE_SEC..(leadSeconds + EARLY_WINDOW_SLACK_SEC)

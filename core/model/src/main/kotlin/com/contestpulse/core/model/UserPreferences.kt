@@ -6,9 +6,20 @@ data class UserPreferences(
     val lastSyncedEpochSec: Long = 0L,
     val notificationsEnabled: Boolean = false,
     val reminderLeadMinutes: Int = DEFAULT_REMINDER_MINUTES,
+    val subscribedPlatforms: Set<Platform> = emptySet(),
+    val subscribedContestIds: Set<String> = emptySet(),
+    val mutedContestIds: Set<String> = emptySet(),
     val widgetSelectedPlatform: Platform? = null,
     val widgetPageOffsets: Map<Platform, Int> = emptyMap(),
 ) {
+    fun isContestAlertEnabled(contest: Contest): Boolean {
+        if (!notificationsEnabled) return false
+        return if (contest.platform in subscribedPlatforms) {
+            contest.id !in mutedContestIds
+        } else {
+            contest.id in subscribedContestIds
+        }
+    }
     val clampedMaxContests: Int
         get() = maxUpcomingContests.coerceIn(MIN_CONTESTS, MAX_CONTESTS_LIMIT)
 

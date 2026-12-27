@@ -98,11 +98,13 @@ object WidgetUpdater {
         val todayCount = contests.count { it.isHappeningToday(zoneId, nowEpochSec) }
         if (todayCount > 0) {
             root.setViewVisibility(R.id.widget_header_today_flipper, View.VISIBLE)
+            root.setViewVisibility(R.id.widget_today_empty_pill, View.GONE)
             val label = if (todayCount == 1) "1 TODAY" else "$todayCount TODAY"
             root.setTextViewText(R.id.widget_today_count_on, label)
             root.setTextViewText(R.id.widget_today_count_off, label)
         } else {
             root.setViewVisibility(R.id.widget_header_today_flipper, View.GONE)
+            root.setViewVisibility(R.id.widget_today_empty_pill, View.VISIBLE)
         }
 
         val serviceIntent = Intent(context, ContestWidgetService::class.java)

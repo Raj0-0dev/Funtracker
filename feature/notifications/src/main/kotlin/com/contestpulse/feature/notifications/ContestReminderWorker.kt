@@ -18,9 +18,14 @@ class ContestReminderWorker(
         val repo = DataModuleContainer.repository(applicationContext)
         val prefsRepo = DataModuleContainer.preferencesRepository(applicationContext)
 
-        val snapshot = repo.getFilteredContestsOnce()
+        val snapshot = repo.getAllEnabledUpcomingContestsOnce()
         val prefs = snapshot.preferences
-        if (!prefs.notificationsEnabled || !ContestNotificationHelper.hasNotificationPermission(applicationContext)) {
+        val hasAnySubscription = prefs.subscribedPlatforms.isNotEmpty() || prefs.subscribedContestIds.isNotEmpty()
+        if (
+            !prefs.notificationsEnabled ||
+            !hasAnySubscription ||
+            !ContestNotificationHelper.hasNotificationPermission(applicationContext)
+        ) {
             return Result.success()
         }
 
@@ -28,6 +33,9 @@ class ContestReminderWorker(
         val notifiedIds = prefsRepo.getNotifiedContestIdsOnce()
         val plan = ReminderEvaluator.evaluate(
             contests = snapshot.contests,
+            subscribedPlatforms = prefs.subscribedPlatforms,
+            subscribedIds = prefs.subscribedContestIds,
+            mutedIds = prefs.mutedContestIds,
             notifiedIds = notifiedIds,
             leadMinutes = prefs.clampedReminderMinutes,
             nowEpochSec = nowSec,
@@ -58,9 +66,14 @@ object ContestReminderScheduler {
         val repo = DataModuleContainer.repository(appContext)
         val prefsRepo = DataModuleContainer.preferencesRepository(appContext)
 
-        val snapshot = repo.getFilteredContestsOnce()
+        val snapshot = repo.getAllEnabledUpcomingContestsOnce()
         val prefs = snapshot.preferences
-        if (!prefs.notificationsEnabled || !ContestNotificationHelper.hasNotificationPermission(appContext)) {
+        val hasAnySubscription = prefs.subscribedPlatforms.isNotEmpty() || prefs.subscribedContestIds.isNotEmpty()
+        if (
+            !prefs.notificationsEnabled ||
+            !hasAnySubscription ||
+            !ContestNotificationHelper.hasNotificationPermission(appContext)
+        ) {
             workManager.cancelUniqueWork(REMINDER_WORK_NAME)
             return
         }
@@ -71,6 +84,9 @@ object ContestReminderScheduler {
         val notifiedIds = prefsRepo.getNotifiedContestIdsOnce()
         val plan = ReminderEvaluator.evaluate(
             contests = snapshot.contests,
+            subscribedPlatforms = prefs.subscribedPlatforms,
+            subscribedIds = prefs.subscribedContestIds,
+            mutedIds = prefs.mutedContestIds,
             notifiedIds = notifiedIds,
             leadMinutes = prefs.clampedReminderMinutes,
             nowEpochSec = nowSec,
